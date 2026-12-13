@@ -8,10 +8,10 @@ Hệ thống vận hành thời gian thực trên **NVIDIA Jetson Nano**, kết 
 
 | Thư mục | Thành viên phụ trách | Nhiệm vụ chính |
 | :--- | :--- | :--- |
-| **TV1_System_Pipeline/** | **Việt** | Kiến trúc xử lý đa luồng, kết nối luồng camera IP RTSP, theo dõi quang lưu (Optical Flow) và chuyển chế độ động (Dynamic Mode Switching) đạt 15 FPS. |
-| **TV2_Face_Recognition/** | **Tuấn** | Phát hiện khuôn mặt + căn chỉnh 5 điểm mốc (SCRFD), trích xuất đặc trưng định danh 512 chiều (ArcFace TensorRT) và quản lý cơ sở dữ liệu người dùng. |
-| **TV3_AntiSpoofing_M4/** | **Công** | Chống giả mạo sinh trắc học theo chuỗi thời gian 15 khung hình (M4), trích xuất 56 đặc trưng hình học 3D qua SQPnP + FaceMesh phân biệt người thật với ảnh/màn hình. |
-| **TV4_AirWriting_Gesture/** | **Dũng** | Nhận diện cử chỉ vẽ chữ trên không (MediaPipe + One-Euro Filter + mạng lai CNN-GRU), cơ chế khóa độc quyền First-Pinch Lock và chống thế chỗ người dùng. |
+| **Viet_System_Pipeline/** | **Việt** | Kiến trúc xử lý đa luồng, kết nối luồng camera IP RTSP, theo dõi quang lưu (Optical Flow) và chuyển chế độ động (Dynamic Mode Switching) đạt 15 FPS. |
+| **Tuan_Face_Recognition/** | **Tuấn** | Phát hiện khuôn mặt + căn chỉnh 5 điểm mốc (SCRFD), trích xuất đặc trưng định danh 512 chiều (ArcFace TensorRT) và quản lý cơ sở dữ liệu người dùng. |
+| **Cong_AntiSpoofing_M4/** | **Công** | Chống giả mạo sinh trắc học theo chuỗi thời gian 15 khung hình (M4), trích xuất 56 đặc trưng hình học 3D qua SQPnP + FaceMesh phân biệt người thật với ảnh/màn hình. |
+| **Dung_AirWriting_Gesture/** | **Dũng** | Nhận diện cử chỉ vẽ chữ trên không (MediaPipe + One-Euro Filter + mạng lai CNN-GRU), cơ chế khóa độc quyền First-Pinch Lock và chống thế chỗ người dùng. |
 
 ---
 
