@@ -1,0 +1,54 @@
+{
+    "script_version": "3.4-web",
+    "participant_id": "P02",
+    "label": "D",
+    "sample_id": "sample_0001",
+    "session_id": "8f578856",
+    "created_at": "2026-12-12T23:27:34.225961",
+    "frame_count": 522,
+    "hand_detected_frames": 282,
+    "pen_down_frames": 150,
+    "stroke_count": 2,
+    "duration_sec": 34.7323,
+    "mean_fps": 15.0,
+    "first_pen_down_sample_frame": 248,
+    "last_pen_down_sample_frame": 449,
+    "drawing_bbox_px": [
+        185,
+        91,
+        242,
+        181
+    ],
+    "resolution": [
+        480,
+        270
+    ],
+    "source_resolution": [
+        768,
+        432
+    ],
+    "pinch_ratio_on": 0.5,
+    "pinch_ratio_off": 0.85,
+    "pinch_confirm_on_frames": 3,
+    "pinch_confirm_off_frames": 3,
+    "max_missed_hold_frames": 3,
+    "smooth_alpha": 0.4,
+    "drawing_color_bgr": [
+        0,
+        255,
+        0
+    ],
+    "brush_size": 5,
+    "image_flipped_horizontally": true,
+    "versions": {
+        "python": "3.6.9",
+        "opencv": "4.8.0",
+        "mediapipe": "unknown"
+    },
+    "files": [
+        "landmarks.jsonl",
+        "trajectory.csv",
+        "drawing.png",
+        "metadata.json"
+    ]
+}

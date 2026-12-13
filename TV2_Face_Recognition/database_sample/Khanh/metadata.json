@@ -1,0 +1,109 @@
+{
+    "person_name": "Khanh",
+    "person_id": "Khanh",
+    "sample_count": 20,
+    "embedding_dimensions": 512,
+    "created_at": "2026-11-25 17:45:41",
+    "samples": [
+        {
+            "image": "images/sample_001.jpg",
+            "embedding": "embeddings/sample_001.npy",
+            "detection_confidence": 0.8650705218315125
+        },
+        {
+            "image": "images/sample_002.jpg",
+            "embedding": "embeddings/sample_002.npy",
+            "detection_confidence": 0.861736536026001
+        },
+        {
+            "image": "images/sample_003.jpg",
+            "embedding": "embeddings/sample_003.npy",
+            "detection_confidence": 0.8216177225112915
+        },
+        {
+            "image": "images/sample_004.jpg",
+            "embedding": "embeddings/sample_004.npy",
+            "detection_confidence": 0.8726069331169128
+        },
+        {
+            "image": "images/sample_005.jpg",
+            "embedding": "embeddings/sample_005.npy",
+            "detection_confidence": 0.8883687257766724
+        },
+        {
+            "image": "images/sample_006.jpg",
+            "embedding": "embeddings/sample_006.npy",
+            "detection_confidence": 0.8770534992218018
+        },
+        {
+            "image": "images/sample_007.jpg",
+            "embedding": "embeddings/sample_007.npy",
+            "detection_confidence": 0.8727384209632874
+        },
+        {
+            "image": "images/sample_008.jpg",
+            "embedding": "embeddings/sample_008.npy",
+            "detection_confidence": 0.8847991228103638
+        },
+        {
+            "image": "images/sample_009.jpg",
+            "embedding": "embeddings/sample_009.npy",
+            "detection_confidence": 0.8763805031776428
+        },
+        {
+            "image": "images/sample_010.jpg",
+            "embedding": "embeddings/sample_010.npy",
+            "detection_confidence": 0.8631093502044678
+        },
+        {
+            "image": "images/sample_011.jpg",
+            "embedding": "embeddings/sample_011.npy",
+            "detection_confidence": 0.8708365559577942
+        },
+        {
+            "image": "images/sample_012.jpg",
+            "embedding": "embeddings/sample_012.npy",
+            "detection_confidence": 0.8789969682693481
+        },
+        {
+            "image": "images/sample_013.jpg",
+            "embedding": "embeddings/sample_013.npy",
+            "detection_confidence": 0.8641102910041809
+        },
+        {
+            "image": "images/sample_014.jpg",
+            "embedding": "embeddings/sample_014.npy",
+            "detection_confidence": 0.882166862487793
+        },
+        {
+            "image": "images/sample_015.jpg",
+            "embedding": "embeddings/sample_015.npy",
+            "detection_confidence": 0.8890461921691895
+        },
+        {
+            "image": "images/sample_016.jpg",
+            "embedding": "embeddings/sample_016.npy",
+            "detection_confidence": 0.889188289642334
+        },
+        {
+            "image": "images/sample_017.jpg",
+            "embedding": "embeddings/sample_017.npy",
+            "detection_confidence": 0.8933502435684204
+        },
+        {
+            "image": "images/sample_018.jpg",
+            "embedding": "embeddings/sample_018.npy",
+            "detection_confidence": 0.8833475112915039
+        },
+        {
+            "image": "images/sample_019.jpg",
+            "embedding": "embeddings/sample_019.npy",
+            "detection_confidence": 0.8743222951889038
+        },
+        {
+            "image": "images/sample_020.jpg",
+            "embedding": "embeddings/sample_020.npy",
+            "detection_confidence": 0.8809758424758911
+        }
+    ]
+}

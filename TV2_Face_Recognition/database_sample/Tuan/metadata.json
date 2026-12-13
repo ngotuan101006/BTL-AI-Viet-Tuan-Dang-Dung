@@ -1,0 +1,109 @@
+{
+    "person_name": "Tuan",
+    "person_id": "Tuan",
+    "sample_count": 20,
+    "embedding_dimensions": 512,
+    "created_at": "2026-11-24 20:51:13",
+    "samples": [
+        {
+            "image": "images/sample_001.jpg",
+            "embedding": "embeddings/sample_001.npy",
+            "detection_confidence": 0.7507331371307373
+        },
+        {
+            "image": "images/sample_002.jpg",
+            "embedding": "embeddings/sample_002.npy",
+            "detection_confidence": 0.8371158838272095
+        },
+        {
+            "image": "images/sample_003.jpg",
+            "embedding": "embeddings/sample_003.npy",
+            "detection_confidence": 0.7740534543991089
+        },
+        {
+            "image": "images/sample_004.jpg",
+            "embedding": "embeddings/sample_004.npy",
+            "detection_confidence": 0.8147648572921753
+        },
+        {
+            "image": "images/sample_005.jpg",
+            "embedding": "embeddings/sample_005.npy",
+            "detection_confidence": 0.826772153377533
+        },
+        {
+            "image": "images/sample_006.jpg",
+            "embedding": "embeddings/sample_006.npy",
+            "detection_confidence": 0.7973854541778564
+        },
+        {
+            "image": "images/sample_007.jpg",
+            "embedding": "embeddings/sample_007.npy",
+            "detection_confidence": 0.8030868768692017
+        },
+        {
+            "image": "images/sample_008.jpg",
+            "embedding": "embeddings/sample_008.npy",
+            "detection_confidence": 0.7513747811317444
+        },
+        {
+            "image": "images/sample_009.jpg",
+            "embedding": "embeddings/sample_009.npy",
+            "detection_confidence": 0.7388666868209839
+        },
+        {
+            "image": "images/sample_010.jpg",
+            "embedding": "embeddings/sample_010.npy",
+            "detection_confidence": 0.722455620765686
+        },
+        {
+            "image": "images/sample_011.jpg",
+            "embedding": "embeddings/sample_011.npy",
+            "detection_confidence": 0.7203271389007568
+        },
+        {
+            "image": "images/sample_012.jpg",
+            "embedding": "embeddings/sample_012.npy",
+            "detection_confidence": 0.7390645742416382
+        },
+        {
+            "image": "images/sample_013.jpg",
+            "embedding": "embeddings/sample_013.npy",
+            "detection_confidence": 0.7459327578544617
+        },
+        {
+            "image": "images/sample_014.jpg",
+            "embedding": "embeddings/sample_014.npy",
+            "detection_confidence": 0.7531304359436035
+        },
+        {
+            "image": "images/sample_015.jpg",
+            "embedding": "embeddings/sample_015.npy",
+            "detection_confidence": 0.7747098207473755
+        },
+        {
+            "image": "images/sample_016.jpg",
+            "embedding": "embeddings/sample_016.npy",
+            "detection_confidence": 0.8049814105033875
+        },
+        {
+            "image": "images/sample_017.jpg",
+            "embedding": "embeddings/sample_017.npy",
+            "detection_confidence": 0.8094182014465332
+        },
+        {
+            "image": "images/sample_018.jpg",
+            "embedding": "embeddings/sample_018.npy",
+            "detection_confidence": 0.7572740316390991
+        },
+        {
+            "image": "images/sample_019.jpg",
+            "embedding": "embeddings/sample_019.npy",
+            "detection_confidence": 0.7965832352638245
+        },
+        {
+            "image": "images/sample_020.jpg",
+            "embedding": "embeddings/sample_020.npy",
+            "detection_confidence": 0.817284345626831
+        }
+    ]
+}

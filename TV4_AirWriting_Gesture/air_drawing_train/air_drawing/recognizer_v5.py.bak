@@ -1,0 +1,122 @@
+import math
+import cv2
+import numpy as np
+
+CLASSES = ["D", "T", "Z", "B", "NONE"]
+
+class LowPassFilter:
+    def __init__(self, alpha):
+        self.alpha, self.y, self.s = alpha, None, None
+
+    def filter(self, val, alpha=None):
+        if alpha is not None:
+            self.alpha = alpha
+        self.s = val if self.y is None else self.alpha * val + (1.0 - self.alpha) * self.s
+        self.y = val
+        return self.s
+
+class OneEuroFilter:
+    def __init__(self, freq=30.0, mincutoff=1.2, beta=0.08, dcutoff=1.0):
+        self.freq, self.mincutoff, self.beta, self.dcutoff = freq, mincutoff, beta, dcutoff
+        self.x = LowPassFilter(self._alpha(mincutoff))
+        self.dx = LowPassFilter(self._alpha(dcutoff))
+
+    def _alpha(self, cutoff):
+        te = 1.0 / self.freq
+        tau = 1.0 / (2 * math.pi * cutoff)
+        return 1.0 / (1.0 + tau / te)
+
+    def __call__(self, x):
+        dx = 0.0 if self.x.y is None else (x - self.x.y) * self.freq
+        edx = self.dx.filter(dx, alpha=self._alpha(self.dcutoff))
+        return self.x.filter(x, alpha=self._alpha(self.mincutoff + self.beta * abs(edx)))
+
+def normalize_and_extract_features(raw_points, num_samples=64):
+    """
+    raw_points: mảng (N, 2) chứa tọa độ chuẩn hóa [0, 1] (x_raw_norm, y_raw_norm / landmark 8).
+    Khớp 100% với cell tạo merged_v5_dataset.npz trên Colab.
+    """
+    pts = np.asarray(raw_points, dtype=np.float32)
+    if len(pts) < 6:
+        return None, None
+
+    # Tự động quy đổi nếu lỡ truyền tọa độ pixel (480x270) thay vì [0, 1]
+    if np.max(pts) > 2.0:
+        pts = pts.copy()
+        pts[:, 0] /= 480.0
+        pts[:, 1] /= 270.0
+
+    # 1. Làm mượt bằng OneEuroFilter giống hệt Colab
+    fx, fy = OneEuroFilter(), OneEuroFilter()
+    smooth = np.column_stack([[fx(p[0]) for p in pts], [fy(p[1]) for p in pts]]).astype(np.float32)
+
+    # 2. Lọc bỏ điểm nhiễu/đứng yên (< 0.003)
+    filtered = [smooth[0]]
+    for p in smooth[1:]:
+        if np.linalg.norm(p - filtered[-1]) > 0.003:
+            filtered.append(p)
+    filtered = np.asarray(filtered, dtype=np.float32)
+
+    # 3. Kiểm tra độ dài quỹ đạo tối thiểu
+    path_len = np.sum(np.linalg.norm(np.diff(filtered, axis=0), axis=1)) if len(filtered) > 1 else 0.0
+    if len(filtered) < 5 or path_len < 0.05:
+        return np.zeros((num_samples, 7), np.float32), np.zeros((64, 64), np.float32)
+
+    # 4. Chuẩn hóa giữ nguyên tỷ lệ khung hình
+    min_xy, max_xy = filtered.min(axis=0), filtered.max(axis=0)
+    center = (min_xy + max_xy) / 2.0
+    scale = max(max(max_xy - min_xy) / 2.0, 1e-5)
+    norm_pts = (filtered - center) / scale
+
+    # 5. Nội suy đều 64 điểm theo chiều dài cung
+    cum_len = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(norm_pts, axis=0), axis=1))])
+    t_len = np.linspace(0.0, cum_len[-1], num_samples)
+    res = np.column_stack([
+        np.interp(t_len, cum_len, norm_pts[:, 0]),
+        np.interp(t_len, cum_len, norm_pts[:, 1])
+    ]).astype(np.float32)
+
+    # 6. Tính 7 đặc trưng chuỗi
+    vel = np.diff(res, axis=0, prepend=res[0:1])
+    dx, dy = vel[:, 0], vel[:, 1]
+    speed = np.sqrt(dx**2 + dy**2)
+    ang = np.arctan2(dy, dx)
+    seq_feat = np.stack([res[:, 0], res[:, 1], dx, dy, np.sin(ang), np.cos(ang), speed], axis=-1).astype(np.float32)
+
+    # 7. Vẽ ảnh nét vẽ 64x64
+    canvas = np.zeros((64, 64), dtype=np.uint8)
+    px = np.clip(((res[:, 0] * 0.8 + 1.0) * 0.5 * 63).astype(np.int32), 2, 61)
+    py = np.clip(((res[:, 1] * 0.8 + 1.0) * 0.5 * 63).astype(np.int32), 2, 61)
+    for i in range(num_samples - 1):
+        cv2.line(canvas, (px[i], py[i]), (px[i+1], py[i+1]), int(90 + 165 * i / (num_samples - 1)), 2, cv2.LINE_AA)
+    img_2d = cv2.GaussianBlur(canvas, (3, 3), 0).astype(np.float32) / 255.0
+
+    return seq_feat, img_2d
+
+class AirLetterRecognizer:
+    def __init__(self, onnx_path="airletters_hybrid_v5_4d.onnx", conf_thresh=0.45):
+        self.net = cv2.dnn.readNetFromONNX(onnx_path)
+        self.conf_thresh = conf_thresh
+
+    def predict(self, raw_points):
+        seq_feat, img_2d = normalize_and_extract_features(raw_points, num_samples=64)
+        if seq_feat is None:
+            return "NONE", 0.0, {}
+
+        seq_blob = np.transpose(seq_feat, (1, 0))[np.newaxis, :, np.newaxis, :].astype(np.float32)
+        img_blob = img_2d[np.newaxis, np.newaxis, :, :].astype(np.float32)
+
+        self.net.setInput(seq_blob, "seq_input")
+        self.net.setInput(img_blob, "img_input")
+        logits = self.net.forward("logits")[0]
+
+        exp_l = np.exp(logits - np.max(logits))
+        probs = exp_l / np.sum(exp_l)
+
+        prob_dict = {CLASSES[i]: float(probs[i]) for i in range(len(CLASSES))}
+        top_idx = int(np.argmax(probs))
+        top_prob = float(probs[top_idx])
+
+        if top_prob < self.conf_thresh:
+            return "NONE", top_prob, prob_dict
+        return CLASSES[top_idx], top_prob, prob_dict
