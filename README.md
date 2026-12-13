@@ -36,13 +36,13 @@ Hệ thống được thiết kế theo mô hình **đường ống xử lý đa
 
 ## 2. Quy trình thu thập dữ liệu & Cấu trúc dữ liệu
 
-### A. Dữ liệu nhận diện khuôn mặt (Tuan_Face_Recognition/database_sample/)
+### A. Dữ liệu nhận diện khuôn mặt (Dung_Face_Recognition/database_sample/)
 * **Cách thức thu thập:** Sử dụng công cụ egister_face.py trực tiếp qua camera thực tế trên Jetson Nano. Người dùng đứng trước camera ở nhiều góc nghiêng nhẹ và điều kiện ánh sáng khác nhau; hệ thống tự động phát hiện mặt bằng SCRFD, căn chỉnh 5 điểm mốc và trích xuất vector đặc trưng qua ArcFace.
 * **Cấu trúc & Nội dung:**
   * Chia thành các thư mục định danh riêng biệt (Tuan/, Khanh/).
   * Lưu trữ dưới dạng các tệp vector đặc trưng **embeddings/*.npy** (mỗi vector gồm **512 giá trị float32** chuẩn hóa L2) kèm tệp **metadata.json** lưu tên người dùng, thời gian đăng ký và số lượng mẫu.
 
-### B. Dữ liệu chữ vẽ trên không (Dung_AirWriting_Gesture/jetson_dataset_v3.zip & ir_drawing_train/)
+### B. Dữ liệu chữ vẽ trên không (Dang_AirWriting_Gesture/jetson_dataset_v3.zip & ir_drawing_train/)
 * **Cách thức thu thập:** Sử dụng kịch bản chuyên dụng **Collect airdraw1.py** (chạy qua Run airdraw1.sh) trực tiếp trên Jetson Nano. Người thu mẫu chụm ngón cái và ngón trỏ (Pinch) để bắt đầu nét vẽ, di chuyển đầu ngón trỏ tạo hình chữ cái trong không gian và thả tay để kết thúc mẫu.
 * **Nội dung dữ liệu:** Lưu dưới dạng **chuỗi tọa độ quỹ đạo đa chiều (Time-series Trajectory Data)** $[t_1, t_2, \dots, t_N]$. Tại mỗi thời điểm $ gồm **4 đặc trưng (4D input)** khớp với đầu vào của mạng irletters_hybrid_v5_4d.onnx:
   1. Tọa độ ngang chuẩn hóa  \in [0, 1]$ (tịnh tiến về tâm và co giãn theo khung bao nét vẽ).
@@ -57,9 +57,9 @@ Hệ thống được thiết kế theo mô hình **đường ống xử lý đa
 | Thư mục | Thành viên | Vai trò chính | Chi tiết công việc & Tệp phụ trách |
 | :--- | :--- | :--- | :--- |
 | **Viet_System_Pipeline/** | **Việt** | **Kiến trúc đa luồng, Thu nhận ảnh & Tối ưu Edge AI (15 FPS)** | • Xây dựng kiến trúc đa luồng bất đồng bộ (Camera Reader, TRT Worker, M4 Batch Worker, Gesture Worker) chống nghẽn cổ chai.<br>• Thiết kế cơ chế chuyển chế độ động (Dynamic Mode Switching) nâng tốc độ khung hình lên **15 FPS** khi vẽ chữ.<br>• Tích hợp bám đuổi quang lưu (optical_flow_tracker_v2.py), kết nối RTSP (camera/rtsp_config.py) và script khởi chạy (un_face_v7.sh). |
-| **Tuan_Face_Recognition/** | **Tuấn** | **Phát hiện, Căn chỉnh & Nhận diện danh tính khuôn mặt (TensorRT)** | • Tối ưu hóa pipeline nhận diện mặt trên GPU Jetson Nano qua **NVIDIA TensorRT**: **SCRFD** (det_2.5g_640_fp32.engine) + **ArcFace** (w600k_r50_fp32.engine).<br>• Xây dựng quy trình căn chỉnh hình học 5 điểm mốc (*Face Alignment*), công cụ đăng ký người dùng (inference/register_face.py) và quản lý cơ sở dữ liệu vector 512 chiều.<br>• Thiết kế bộ quản lý phiên xác thực **AuthManager** (uth_manager.py). |
-| **Dang_AntiSpoofing_M4/** | **Đăng** | **Chống giả mạo sinh trắc học theo chuỗi thời gian 3D (M4)** | • Xây dựng mô-đun trích xuất **56 đặc trưng hình học 3D & chất lượng ảnh** từ 468 điểm FaceMesh kết hợp giải bài toán **SQPnP** (eatures_sqpnp_v1.py, scrfd_features_sqpnp_v1.py) để đo góc xoay đầu (Yaw, Pitch, Roll), độ chớp mắt/miệng (EAR/MAR) và độ sắc nét.<br>• Triển khai bộ đệm trượt **15 khung hình (~1.2s)** (live_m4_temporal_v2.py, m4_batch_worker_v2.py) và trọng số m4_face_quality_model_v1.npz phân loại REAL / SPOOF. |
-| **Dung_AirWriting_Gesture/** | **Dũng** | **Nhận diện chữ vẽ trên không & Khóa an toàn đa người dùng** | • Xây dựng công cụ thu thập dữ liệu (Collect airdraw1.py), thu mẫu jetson_dataset_v3.zip và huấn luyện mạng lai **CNN-GRU** (irletters_hybrid_v5_4d.onnx).<br>• Tích hợp bộ lọc chống rung thích nghi **One-Euro Filter** (ecognizer_v5.py).<br>• Thiết kế cơ chế an toàn đa người dùng (gesture_system.py): ghép tay theo khuôn mặt (ssign_hands_to_faces), khóa độc quyền **First-Pinch Lock** và khóa chống thế chỗ trong DRAW MODE, cùng tầng ánh xạ lệnh (command_map.py, motor_gate.py). |
+| **Dung_Face_Recognition/** | **Dũng** | **Phát hiện, Căn chỉnh & Nhận diện danh tính khuôn mặt (TensorRT)** | • Tối ưu hóa pipeline nhận diện mặt trên GPU Jetson Nano qua **NVIDIA TensorRT**: **SCRFD** (det_2.5g_640_fp32.engine) + **ArcFace** (w600k_r50_fp32.engine).<br>• Xây dựng quy trình căn chỉnh hình học 5 điểm mốc (*Face Alignment*), công cụ đăng ký người dùng (inference/register_face.py) và quản lý cơ sở dữ liệu vector 512 chiều.<br>• Thiết kế bộ quản lý phiên xác thực **AuthManager** (uth_manager.py). |
+| **Tuan_AntiSpoofing_M4/** | **Tuấn** | **Chống giả mạo sinh trắc học theo chuỗi thời gian 3D (M4)** | • Xây dựng mô-đun trích xuất **56 đặc trưng hình học 3D & chất lượng ảnh** từ 468 điểm FaceMesh kết hợp giải bài toán **SQPnP** (eatures_sqpnp_v1.py, scrfd_features_sqpnp_v1.py) để đo góc xoay đầu (Yaw, Pitch, Roll), độ chớp mắt/miệng (EAR/MAR) và độ sắc nét.<br>• Triển khai bộ đệm trượt **15 khung hình (~1.2s)** (live_m4_temporal_v2.py, m4_batch_worker_v2.py) và trọng số m4_face_quality_model_v1.npz phân loại REAL / SPOOF. |
+| **Dang_AirWriting_Gesture/** | **Đăng** | **Nhận diện chữ vẽ trên không & Khóa an toàn đa người dùng** | • Xây dựng công cụ thu thập dữ liệu (Collect airdraw1.py), thu mẫu jetson_dataset_v3.zip và huấn luyện mạng lai **CNN-GRU** (irletters_hybrid_v5_4d.onnx).<br>• Tích hợp bộ lọc chống rung thích nghi **One-Euro Filter** (ecognizer_v5.py).<br>• Thiết kế cơ chế an toàn đa người dùng (gesture_system.py): ghép tay theo khuôn mặt (ssign_hands_to_faces), khóa độc quyền **First-Pinch Lock** và khóa chống thế chỗ trong DRAW MODE, cùng tầng ánh xạ lệnh (command_map.py, motor_gate.py). |
 
 ---
 
